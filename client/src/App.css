@@ -113,10 +113,69 @@ button {
   vertical-align: middle;
 }
 
-.profile-select-wrap {
+.profile-search {
+  display: block;
+  margin: 0.65rem 0 0.45rem;
+}
+
+.profile-search input {
+  width: 100%;
+  font: inherit;
+  font-size: var(--fs);
+  color: var(--text);
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inner);
+  background: #f7fbff;
+}
+
+.profile-search input:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px rgba(21, 101, 192, 0.15);
+}
+
+.profile-grid {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  max-height: 9.5rem;
+  overflow: auto;
+  padding-right: 0.15rem;
+}
+
+.profile-chip {
+  font: inherit;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  text-align: left;
+  color: var(--text);
+  background: #f7fbff;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.32rem 0.65rem;
+  cursor: pointer;
+}
+
+.profile-chip:hover {
+  border-color: var(--blue);
+}
+
+.profile-chip.is-active {
+  color: #fff;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+
+.profile-chip:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.profile-empty {
+  margin: 0.2rem 0;
+  color: var(--muted);
+  font-size: 0.8rem;
 }
 
 .status-dot {
@@ -175,8 +234,7 @@ button {
 }
 
 .filename-input:focus,
-.editor-field:focus,
-.profile-select:focus {
+.editor-field:focus {
   outline: none;
   border-color: var(--blue);
   box-shadow: 0 0 0 2px rgba(21, 101, 192, 0.15);

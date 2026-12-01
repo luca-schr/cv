@@ -16,6 +16,7 @@ function errMessage(err: unknown, fallback: string): string {
 export default function App() {
   const [profiles, setProfiles] = useState<ProfileSummary[]>([]);
   const [profileId, setProfileId] = useState("");
+  const [profileQuery, setProfileQuery] = useState("");
   const [english, setEnglish] = useState(false);
   const [markdown, setMarkdown] = useState("");
   const [title, setTitle] = useState("");
@@ -29,6 +30,11 @@ export default function App() {
   const toastTimer = useRef<number | undefined>(undefined);
 
   const selected = profiles.find((p) => p.id === profileId) || null;
+  const visibleProfiles = useMemo(() => {
+    const q = profileQuery.trim().toLowerCase();
+    if (!q) return profiles;
+    return profiles.filter((p) => labelOf(p, english).toLowerCase().includes(q) || p.id.includes(q));
+  }, [profiles, profileQuery, english]);
   const heading = title || labelOf(selected, english) || "Profil";
   const lastModified = useLastModified(updatedAt, english);
   const autoName = useMemo(
@@ -157,24 +163,35 @@ export default function App() {
             {heading}
             {lastModified ? <small className="profile-updated">{lastModified}</small> : null}
           </h2>
-          <div className="profile-select-wrap">
-            <span
-              className={`status-dot ${status}`}
-              title={status === "ok" ? "Profil chargé" : status === "loading" ? "Chargement" : "Erreur"}
-            />
-            <select
-              className="profile-select"
-              value={profileId}
-              disabled={busy || !profiles.length}
-              onChange={(e) => setProfileId(e.target.value)}
+          <span
+            className={`status-dot ${status}`}
+            title={status === "ok" ? "Profil chargé" : status === "loading" ? "Chargement" : "Erreur"}
+          />
+        </div>
+        <label className="profile-search">
+          <span className="sr-only">Filtrer les profils</span>
+          <input
+            type="search"
+            value={profileQuery}
+            placeholder="Filtrer les profils"
+            onChange={(e) => setProfileQuery(e.target.value)}
+          />
+        </label>
+        <div className="profile-grid" role="listbox" aria-label="Profils">
+          {visibleProfiles.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              role="option"
+              aria-selected={p.id === profileId}
+              className={p.id === profileId ? "profile-chip is-active" : "profile-chip"}
+              disabled={busy}
+              onClick={() => setProfileId(p.id)}
             >
-              {profiles.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {labelOf(p, english)}
-                </option>
-              ))}
-            </select>
-          </div>
+              {labelOf(p, english)}
+            </button>
+          ))}
+          {visibleProfiles.length === 0 ? <p className="profile-empty">Aucun profil</p> : null}
         </div>
       </section>
 
